@@ -6,6 +6,11 @@ import java.util.Objects;
 
 public record Category(CategoryId categoryId, CategoryId parentCategoryId, String name,
                        String slug, CatalogStatus status, Integer sortOrder) {
+    public static Category createDraft(CategoryId id, CategoryId parentId, String name, String slug,
+                                       Integer sortOrder) {
+        return new Category(id, parentId, name, slug, CatalogStatus.DRAFT, sortOrder);
+    }
+
     public Category {
         Objects.requireNonNull(categoryId, "Category ID");
         Objects.requireNonNull(status, "Category status");

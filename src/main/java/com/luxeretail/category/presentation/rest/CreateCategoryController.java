@@ -1,0 +1,37 @@
+package com.luxeretail.category.presentation.rest;
+
+import com.luxeretail.category.application.error.ParentCategoryNotFoundException;
+import com.luxeretail.category.application.port.inbound.CreateCategoryUseCase;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+@RestController
+class CreateCategoryController {
+    private final CreateCategoryUseCase createCategory;
+
+    CreateCategoryController(CreateCategoryUseCase createCategory) {
+        this.createCategory = createCategory;
+    }
+
+    @PostMapping("/api/products/categories")
+    @ResponseStatus(HttpStatus.CREATED)
+    CreateCategoryResponse create(@RequestBody CreateCategoryRequest request) {
+        try {
+            var id = createCategory.execute(new CreateCategoryUseCase.Command(
+                    request.name(), request.slug(), request.parentCategoryId(), request.sortOrder()));
+            return new CreateCategoryResponse(id.value());
+        } catch (ParentCategoryNotFoundException exception) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage(), exception);
+        } catch (IllegalArgumentException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
+        }
+    }
+
+    record CreateCategoryRequest(String name, String slug, String parentCategoryId, Integer sortOrder) {}
+
+    record CreateCategoryResponse(String categoryId) {}
+}

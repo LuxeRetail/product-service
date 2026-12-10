@@ -1,0 +1,24 @@
+package com.luxeretail.product.domain;
+
+import com.luxeretail.product.domain.valueobject.Money;
+import com.luxeretail.product.domain.valueobject.ProductId;
+import com.luxeretail.product.domain.valueobject.Sku;
+import com.luxeretail.shared.domain.CatalogStatus;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Objects;
+
+public record ProductVariant(Sku sku, ProductId productId, String variantName, Map<String, String> optionValues,
+                             Money unitPrice, Integer weightGrams, CatalogStatus status, Instant updatedAt) {
+    public ProductVariant {
+        Objects.requireNonNull(sku, "SKU");
+        Objects.requireNonNull(productId, "Product ID");
+        Objects.requireNonNull(unitPrice, "Price");
+        Objects.requireNonNull(status, "Variant status");
+        Objects.requireNonNull(updatedAt, "Variant update time");
+        if (weightGrams != null && weightGrams < 0) {
+            throw new IllegalArgumentException("Weight must be nonnegative");
+        }
+        optionValues = Map.copyOf(optionValues);
+    }
+}

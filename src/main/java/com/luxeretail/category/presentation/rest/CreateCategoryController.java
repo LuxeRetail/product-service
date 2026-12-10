@@ -22,7 +22,7 @@ class CreateCategoryController {
     CreateCategoryResponse create(@RequestBody CreateCategoryRequest request) {
         try {
             var id = createCategory.execute(new CreateCategoryUseCase.Command(
-                    request.name(), request.slug(), request.parentCategoryId(), request.sortOrder()));
+                    request.name(), request.slug(), request.parentCategoryId()));
             return new CreateCategoryResponse(id.value());
         } catch (ParentCategoryNotFoundException exception) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, exception.getMessage(), exception);
@@ -31,7 +31,7 @@ class CreateCategoryController {
         }
     }
 
-    record CreateCategoryRequest(String name, String slug, String parentCategoryId, Integer sortOrder) {}
+    record CreateCategoryRequest(String name, String slug, String parentCategoryId) {}
 
     record CreateCategoryResponse(String categoryId) {}
 }

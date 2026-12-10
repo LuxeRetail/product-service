@@ -6,6 +6,7 @@ import com.luxeretail.category.application.service.CreateCategoryService;
 import com.luxeretail.category.infrastructure.persistence.dynamodb.DynamoCategoryRepository;
 import com.luxeretail.category.infrastructure.persistence.memory.InMemoryCategoryRepository;
 import java.net.URI;
+import java.time.Clock;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -47,6 +48,6 @@ class CategoryConfiguration {
 
     @Bean
     CreateCategoryUseCase createCategoryUseCase(CategoryRepository categories) {
-        return new CreateCategoryService(categories);
+        return new CreateCategoryService(categories, Clock.systemUTC());
     }
 }

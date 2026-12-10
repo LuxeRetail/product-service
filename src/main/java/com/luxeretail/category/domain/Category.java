@@ -2,18 +2,24 @@ package com.luxeretail.category.domain;
 
 import com.luxeretail.category.domain.valueobject.CategoryId;
 import com.luxeretail.shared.domain.CatalogStatus;
+import java.time.Instant;
 import java.util.Objects;
 
 public record Category(CategoryId categoryId, CategoryId parentCategoryId, String name,
-                       String slug, CatalogStatus status, Integer sortOrder) {
+                       String slug, CatalogStatus status, Instant createdAt, Instant updatedAt) {
     public static Category createDraft(CategoryId id, CategoryId parentId, String name, String slug,
-                                       Integer sortOrder) {
-        return new Category(id, parentId, name, slug, CatalogStatus.DRAFT, sortOrder);
+                                       Instant now) {
+        return new Category(id, parentId, name, slug, CatalogStatus.DRAFT, now, now);
     }
 
     public Category {
         Objects.requireNonNull(categoryId, "Category ID");
         Objects.requireNonNull(status, "Category status");
+        Objects.requireNonNull(createdAt, "Category creation time");
+        Objects.requireNonNull(updatedAt, "Category update time");
+        if (updatedAt.isBefore(createdAt)) {
+            throw new IllegalArgumentException("Category update time cannot precede creation time");
+        }
         if (name == null || name.isBlank() || slug == null || slug.isBlank()) {
             throw new IllegalArgumentException("Category name and slug are required");
         }

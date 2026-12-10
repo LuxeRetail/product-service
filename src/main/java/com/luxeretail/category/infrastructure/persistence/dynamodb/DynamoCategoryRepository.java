@@ -39,9 +39,8 @@ public final class DynamoCategoryRepository implements CategoryRepository {
         if (category.parentCategoryId() != null) {
             item.put("parent_category_id", AttributeValue.fromS(category.parentCategoryId().value()));
         }
-        if (category.sortOrder() != null) {
-            item.put("sort_order", AttributeValue.fromN(category.sortOrder().toString()));
-        }
+        item.put("created_at", AttributeValue.fromS(category.createdAt().toString()));
+        item.put("updated_at", AttributeValue.fromS(category.updatedAt().toString()));
         try {
             client.putItem(request -> request.tableName(tableName).item(item)
                     .conditionExpression("attribute_not_exists(#id)")

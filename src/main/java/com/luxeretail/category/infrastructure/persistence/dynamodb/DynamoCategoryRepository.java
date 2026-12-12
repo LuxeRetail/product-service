@@ -104,6 +104,8 @@ public final class DynamoCategoryRepository implements CategoryRepository {
         try {
             client.transactWriteItems(request -> request.transactItems(writes));
         } catch (software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException error) {
+            if (error.cancellationReasons().isEmpty() || error.cancellationReasons().stream().anyMatch(reason ->
+                    !java.util.Set.of("None", "ConditionalCheckFailed", "TransactionConflict").contains(reason.code()))) { throw error; }
             throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
         }
     }

@@ -106,6 +106,8 @@ public final class DynamoProductRepository implements ProductRepository {
         try {
             client.transactWriteItems(request -> request.transactItems(writes));
         } catch (TransactionCanceledException error) {
+            if (error.cancellationReasons().isEmpty() || error.cancellationReasons().stream().anyMatch(reason ->
+                    !java.util.Set.of("None", "ConditionalCheckFailed", "TransactionConflict").contains(reason.code()))) { throw error; }
             throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
         }
     }

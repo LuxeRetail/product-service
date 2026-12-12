@@ -5,12 +5,20 @@ import com.luxeretail.product.domain.valueobject.ProductId;
 import com.luxeretail.product.domain.valueobject.Sku;
 import com.luxeretail.shared.domain.CatalogStatus;
 import java.time.Instant;
+import com.luxeretail.shared.domain.valueobject.EmployeeId;
 import java.util.Map;
 import java.util.Objects;
 
 public record Product(ProductId productId, CategoryId categoryId, String name, String slug, String description,
                       String brand, CatalogStatus status, Instant createdAt, Instant updatedAt,
-                      Map<Sku, ProductVariant> variants) {
+                      Map<Sku, ProductVariant> variants, EmployeeId createdByEmployeeId) {
+
+    public static Product createDraft(ProductId id, CategoryId categoryId, String name, String slug,
+                                      String description, String brand, EmployeeId creator, Instant at) {
+        Objects.requireNonNull(creator, "Creator employee ID");
+        return new Product(id, categoryId, name, slug, description, brand, CatalogStatus.DRAFT, at, at, Map.of(), creator);
+    }
+
     public Product {
         Objects.requireNonNull(productId, "Product ID");
         Objects.requireNonNull(categoryId, "Category ID");

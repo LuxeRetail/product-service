@@ -87,3 +87,11 @@ GET {{baseUrl}}/api/products/categories?status=ACTIVE&limit=25
 
 ### Category breadcrumb
 GET {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/breadcrumb
+
+
+### Create draft product (send Create root category first)
+# @name createProduct
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{"categoryId":"{{createRootCategory.response.body.$.categoryId}}","name":"Wireless Headphones","slug":"wireless-headphones","description":"Over-ear headphones","brand":"LuxeRetail","employeeId":"{{employeeId}}"}

@@ -1,0 +1,26 @@
+package com.luxeretail.product.infrastructure.configuration;
+import com.luxeretail.product.application.port.inbound.CreateProductUseCase;
+import com.luxeretail.product.application.port.outbound.*;
+import com.luxeretail.product.application.service.CreateProductService;
+import com.luxeretail.product.infrastructure.persistence.dynamodb.DynamoProductRepository;
+import com.luxeretail.product.infrastructure.category.CategoryCatalogAdapter;
+import com.luxeretail.category.application.port.outbound.CategoryRepository;
+import java.time.Clock;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.*;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+@Configuration(proxyBeanMethods=false)
+class ProductConfiguration {
+    @Bean
+    ProductRepository products(DynamoDbClient client,
+            @Value("${product.dynamodb.table-name:products}") String productsTable,
+            @Value("${product.dynamodb.variant-table-name:product_variants}") String variantsTable) {
+        return new DynamoProductRepository(client, productsTable, variantsTable);
+    }
+    @Bean
+    CategoryCatalog productCategories(CategoryRepository categories) { return new CategoryCatalogAdapter(categories); }
+    @Bean
+    CreateProductUseCase createProduct(ProductRepository products, CategoryCatalog categories) {
+        return new CreateProductService(products, categories, Clock.systemUTC());
+    }
+}

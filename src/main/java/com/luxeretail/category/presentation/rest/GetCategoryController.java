@@ -1,6 +1,7 @@
 package com.luxeretail.category.presentation.rest;
 
 import com.luxeretail.category.application.port.inbound.GetCategoryUseCase;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,7 +17,7 @@ class GetCategoryController {
     }
 
     @GetMapping("/api/products/categories/{categoryId}")
-    GetCategoryUseCase.Result get(@PathVariable String categoryId) {
+    GetCategoryUseCase.Result get(@PathVariable @NotBlank String categoryId) {
         try {
             return getCategory.execute(categoryId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found"));

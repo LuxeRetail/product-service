@@ -2,6 +2,9 @@ package com.luxeretail.category.presentation.rest;
 
 import com.luxeretail.category.application.error.ParentCategoryNotFoundException;
 import com.luxeretail.category.application.port.inbound.CreateCategoryUseCase;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,7 +22,7 @@ class CreateCategoryController {
 
     @PostMapping("/api/products/categories")
     @ResponseStatus(HttpStatus.CREATED)
-    CreateCategoryResponse create(@RequestBody CreateCategoryRequest request) {
+    CreateCategoryResponse create(@Valid @RequestBody CreateCategoryRequest request) {
         try {
             var id = createCategory.execute(new CreateCategoryUseCase.Command(
                     request.name(), request.slug(), request.parentCategoryId(), request.employeeId()));
@@ -31,7 +34,11 @@ class CreateCategoryController {
         }
     }
 
-    record CreateCategoryRequest(String name, String slug, String parentCategoryId, String employeeId) {}
+    record CreateCategoryRequest(
+            @NotBlank String name,
+            @NotBlank String slug,
+            @Pattern(regexp="(?s).*\\S.*") String parentCategoryId,
+            @NotBlank String employeeId) {}
 
     record CreateCategoryResponse(String categoryId) {}
 }

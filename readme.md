@@ -160,3 +160,19 @@ docker compose up -d --build --no-deps api-gateway
 
 Use http://localhost:8080 for the same `/api/products` and `/api/products/**` URLs.
 GET `/health/product-service` checks the upstream through the gateway.
+
+
+## Request validation
+
+The HTTP layer uses Jakarta Bean Validation (`spring-boot-starter-validation`). Every request body
+is annotated with `@Valid`. Required names, slugs, IDs and creator fields use `@NotBlank`;
+prices require nonnull, nonnegative minor units and a three-letter uppercase currency code.
+Optional weight must be nonnegative; option-map keys and values must be nonblank.
+Optional parent IDs and variant names can be omitted but cannot be blank when supplied.
+Lifecycle status must be DRAFT, ACTIVE, INACTIVE or ARCHIVED, and browse limits are 1 through 100.
+
+Invalid bodies and parameters return HTTP 400 ProblemDetail responses. Constraint failures include
+an `errors` array of field names and messages; malformed or missing JSON returns a clear 400 detail.
+Supported currency codes and valid lifecycle transitions remain checked by domain/application rules.
+Validation annotations stay in the presentation layer; domain invariants also protect non-HTTP callers.
+No database migration is needed for these boundary checks. Validation examples are in the .http client.

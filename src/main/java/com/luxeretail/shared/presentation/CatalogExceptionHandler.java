@@ -10,6 +10,30 @@ import software.amazon.awssdk.core.exception.SdkException;
 
 @RestControllerAdvice
 class CatalogExceptionHandler {
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    ProblemDetail invalidBody(org.springframework.web.bind.MethodArgumentNotValidException error) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request validation failed");
+        problem.setProperty("errors", error.getBindingResult().getFieldErrors().stream()
+                .map(field -> java.util.Map.of("field", field.getField(), "message",
+                        java.util.Objects.toString(field.getDefaultMessage(), "Invalid value"))).toList());
+        return problem;
+    }
+
+    @ExceptionHandler(org.springframework.web.method.annotation.HandlerMethodValidationException.class)
+    ProblemDetail invalidParameters(org.springframework.web.method.annotation.HandlerMethodValidationException error) {
+        var problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request parameter validation failed");
+        problem.setProperty("errors", error.getParameterValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream().map(message -> java.util.Map.of(
+                        "field", java.util.Objects.toString(result.getMethodParameter().getParameterName(), "parameter"),
+                        "message", java.util.Objects.toString(message.getDefaultMessage(), "Invalid value")))).toList());
+        return problem;
+    }
+
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    ProblemDetail unreadableBody(org.springframework.http.converter.HttpMessageNotReadableException error) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "A valid JSON request body is required");
+    }
+
     @ExceptionHandler(CatalogNotFoundException.class)
     ProblemDetail missing(CatalogNotFoundException error) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, error.getMessage());

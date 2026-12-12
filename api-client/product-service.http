@@ -1,11 +1,12 @@
-@baseUrl = http://localhost:8083
+@baseUrl = http://localhost:8080
+# Direct service alternative: http://localhost:8083; its health path is /actuator/health.
 @employeeId = EMP-001
 # Run requests from top to bottom. Run Create root category, Create draft product and Add draft variant once per demo.
 # Retirement examples at the end hide the product; create new records for another demo.
 # Staff endpoints are currently unprotected; authentication will be added later.
 
-### Health
-GET {{baseUrl}}/actuator/health
+### Product service health through gateway
+GET {{baseUrl}}/health/product-service
 
 ### Create root category
 # @name createRootCategory

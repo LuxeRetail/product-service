@@ -70,7 +70,9 @@ Creation and update timestamps on existing categories remain intact.
 ## Category and product use cases
 
 Use `api-client/product-service.http` with the VS Code REST Client extension.
-Its default address is `http://localhost:8083`, the direct product-service Compose port.
+Its default address is `http://localhost:8080`, through api-gateway.
+The direct product-service Compose port remains `http://localhost:8083`; when using it,
+change the health request path to `/actuator/health`.
 Run the named create requests before the requests that reference their IDs. The SKU is generated
 by Add draft variant and reused from that request. Retirement examples come last.
 
@@ -146,3 +148,15 @@ docker compose up -d --build product-service
 
 The persistent DynamoDB volume survives container restarts. Do not use `down -v` when retaining data.
 For domain regression tests, run `mvn test` from product-service with Java 17 and Maven.
+
+
+## Access through the gateway
+
+With this service running, start the gateway from infrastructure-service:
+
+```powershell
+docker compose up -d --build --no-deps api-gateway
+```
+
+Use http://localhost:8080 for the same `/api/products` and `/api/products/**` URLs.
+GET `/health/product-service` checks the upstream through the gateway.

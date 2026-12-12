@@ -10,5 +10,7 @@ public interface CategoryRepository {
 
     void add(Category category);
 
+    void move(Category category, java.util.List<Category> ancestors, java.time.Instant expectedUpdatedAt);
+
     void update(Category category, java.time.Instant expectedUpdatedAt);
 }

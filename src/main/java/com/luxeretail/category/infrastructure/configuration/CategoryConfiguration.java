@@ -14,7 +14,13 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 @Configuration(proxyBeanMethods = false)
 
+
 class CategoryConfiguration {
+    @Bean
+    com.luxeretail.category.application.port.inbound.MoveCategoryUseCase moveCategory(CategoryRepository categories) {
+        return new com.luxeretail.category.application.service.MoveCategoryService(categories, Clock.systemUTC());
+    }
+
     @Bean
     com.luxeretail.category.application.port.inbound.EditCategoryUseCase editCategory(CategoryRepository categories) {
         return new com.luxeretail.category.application.service.EditCategoryService(categories, Clock.systemUTC());

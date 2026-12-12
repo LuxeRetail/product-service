@@ -49,3 +49,10 @@ PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.cat
 Content-Type: application/json
 
 {"name":"Consumer Electronics","slug":"consumer-electronics"}
+
+
+### Move category to the top level (or supply a parent ID)
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/parent
+Content-Type: application/json
+
+{"parentCategoryId":null}

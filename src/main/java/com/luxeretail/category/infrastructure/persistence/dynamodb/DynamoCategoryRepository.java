@@ -53,6 +53,27 @@ public final class DynamoCategoryRepository implements CategoryRepository {
         return !result.item().isEmpty();
     }
 
+
+    @Override
+    public void move(Category category, java.util.List<Category> ancestors, Instant expectedUpdatedAt) {
+        var writes = new java.util.ArrayList<software.amazon.awssdk.services.dynamodb.model.TransactWriteItem>();
+        writes.add(software.amazon.awssdk.services.dynamodb.model.TransactWriteItem.builder().put(put ->
+                put.tableName(tableName).item(toItem(category))
+                        .conditionExpression("updated_at = :expected")
+                        .expressionAttributeValues(Map.of(":expected", AttributeValue.fromS(expectedUpdatedAt.toString())))).build());
+        for (var ancestor : ancestors) {
+            writes.add(software.amazon.awssdk.services.dynamodb.model.TransactWriteItem.builder().conditionCheck(check ->
+                    check.tableName(tableName).key(Map.of(CATEGORY_ID, AttributeValue.fromS(ancestor.categoryId().value())))
+                            .conditionExpression("updated_at = :expected")
+                            .expressionAttributeValues(Map.of(":expected", AttributeValue.fromS(ancestor.updatedAt().toString())))).build());
+        }
+        try {
+            client.transactWriteItems(request -> request.transactItems(writes));
+        } catch (software.amazon.awssdk.services.dynamodb.model.TransactionCanceledException error) {
+            throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
+        }
+    }
+
     @Override
     public void update(Category category, Instant expectedUpdatedAt) {
         try {

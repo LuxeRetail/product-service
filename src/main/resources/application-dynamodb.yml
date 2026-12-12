@@ -1,5 +1,0 @@
-category:
-  dynamodb:
-    region: ${AWS_REGION:us-east-1}
-    local-endpoint: ${DYNAMODB_LOCAL_ENDPOINT:}
-    table-name: ${CATEGORY_TABLE_NAME:categories}

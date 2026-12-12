@@ -16,3 +16,9 @@ management:
     health:
       probes:
         enabled: true
+
+category:
+  dynamodb:
+    region: ${AWS_REGION:us-east-1}
+    local-endpoint: ${DYNAMODB_LOCAL_ENDPOINT:http://localhost:8000}
+    table-name: ${CATEGORY_TABLE_NAME:categories}

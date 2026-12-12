@@ -56,3 +56,24 @@ PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.cat
 Content-Type: application/json
 
 {"parentCategoryId":null}
+
+
+### Set category status to ACTIVE
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
+Content-Type: application/json
+
+{"status":"ACTIVE"}
+
+
+### Set category status to INACTIVE
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+
+### Set category status to ARCHIVED
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
+Content-Type: application/json
+
+{"status":"ARCHIVED"}

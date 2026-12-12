@@ -26,6 +26,14 @@ public record Category(CategoryId categoryId, CategoryId parentCategoryId, Strin
         return new Category(categoryId, parentId, name, slug, status, createdAt, at, createdByEmployeeId);
     }
 
+
+    public Category transitionTo(CatalogStatus next, Instant at) {
+        status.requireTransitionTo(next);
+        if (status == next) { return this; }
+        requireEditable(at);
+        return new Category(categoryId, parentCategoryId, name, slug, next, createdAt, at, createdByEmployeeId);
+    }
+
     private void requireEditable(Instant at) {
         if (status == CatalogStatus.ARCHIVED) {
             throw new IllegalStateException("Archived category cannot be changed");

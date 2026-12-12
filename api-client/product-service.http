@@ -113,3 +113,10 @@ POST {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/varian
 Content-Type: application/json
 
 {"sku":"DEMO-BLACK","variantName":"Black","optionValues":{"color":"Black"},"unitPriceMinor":4999,"currency":"USD","weightGrams":250}
+
+
+### Edit variant details (SKU remains the identity)
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK
+Content-Type: application/json
+
+{"variantName":"Matte Black","optionValues":{"color":"Matte Black"},"weightGrams":240}

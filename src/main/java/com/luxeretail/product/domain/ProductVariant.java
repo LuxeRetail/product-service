@@ -10,6 +10,12 @@ import java.util.Objects;
 
 public record ProductVariant(Sku sku, ProductId productId, String variantName, Map<String, String> optionValues,
                              Money unitPrice, Integer weightGrams, CatalogStatus status, Instant updatedAt) {
+
+    ProductVariant revise(String name, Map<String, String> options, Integer weight, Instant at) {
+        if (status == CatalogStatus.ARCHIVED) { throw new IllegalStateException("Archived variant cannot be changed"); }
+        return new ProductVariant(sku, productId, name, options, unitPrice, weight, status, at);
+    }
+
     public ProductVariant {
         Objects.requireNonNull(sku, "SKU");
         Objects.requireNonNull(productId, "Product ID");

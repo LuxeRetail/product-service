@@ -1,4 +1,5 @@
 @baseUrl = http://localhost:8083
+@employeeId = EMP-001
 
 ### Health
 GET {{baseUrl}}/actuator/health
@@ -9,6 +10,7 @@ POST {{baseUrl}}/api/products/categories
 Content-Type: application/json
 
 {
+  "employeeId": "{{employeeId}}",
   "name": "Electronics",
   "slug": "electronics"
 }
@@ -18,7 +20,18 @@ POST {{baseUrl}}/api/products/categories
 Content-Type: application/json
 
 {
+  "employeeId": "{{employeeId}}",
   "name": "Headphones",
   "slug": "headphones",
   "parentCategoryId": "{{createRootCategory.response.body.$.categoryId}}"
+}
+
+
+### Missing employee ID (expected 400)
+POST {{baseUrl}}/api/products/categories
+Content-Type: application/json
+
+{
+  "name": "Invalid creator",
+  "slug": "invalid-creator"
 }

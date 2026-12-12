@@ -2,14 +2,16 @@ package com.luxeretail.category.domain;
 
 import com.luxeretail.category.domain.valueobject.CategoryId;
 import com.luxeretail.shared.domain.CatalogStatus;
+import com.luxeretail.shared.domain.valueobject.EmployeeId;
 import java.time.Instant;
 import java.util.Objects;
 
 public record Category(CategoryId categoryId, CategoryId parentCategoryId, String name,
-                       String slug, CatalogStatus status, Instant createdAt, Instant updatedAt) {
+                       String slug, CatalogStatus status, Instant createdAt, Instant updatedAt, EmployeeId createdByEmployeeId) {
     public static Category createDraft(CategoryId id, CategoryId parentId, String name, String slug,
-                                       Instant now) {
-        return new Category(id, parentId, name, slug, CatalogStatus.DRAFT, now, now);
+                                       Instant now, EmployeeId employeeId) {
+        Objects.requireNonNull(employeeId, "Creator employee ID");
+        return new Category(id, parentId, name, slug, CatalogStatus.DRAFT, now, now, employeeId);
     }
 
     public Category {

@@ -36,6 +36,9 @@ public final class DynamoCategoryRepository implements CategoryRepository {
         item.put("name", AttributeValue.fromS(category.name()));
         item.put("slug", AttributeValue.fromS(category.slug()));
         item.put("status", AttributeValue.fromS(category.status().name()));
+        item.put("created_by_employee_id", category.createdByEmployeeId() == null
+                ? AttributeValue.builder().nul(true).build()
+                : AttributeValue.fromS(category.createdByEmployeeId().value()));
         if (category.parentCategoryId() != null) {
             item.put("parent_category_id", AttributeValue.fromS(category.parentCategoryId().value()));
         }

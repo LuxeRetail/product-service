@@ -56,3 +56,12 @@ The migration runner is Java. Use the launcher matching your terminal.
 
 All launchers require Java 17 and Maven on PATH. Add-migration prompts for a name, or accepts it as the first argument.
 When already inside scripts, use `./add-migration.ps1` in PowerShell.
+
+
+## Category creator tracking
+
+CreateCategory requires a nonblank employeeId in the JSON request. It is currently supplied by the caller
+and is unverified. Replace this input with the authenticated employee identity when authentication is implemented.
+The category stores created_by_employee_id. Migration 002 marks historical creators as DynamoDB NULL,
+meaning unknown, and preserves any existing creator. It is safe to retry and handles paginated tables.
+Creation and update timestamps on existing categories remain intact.

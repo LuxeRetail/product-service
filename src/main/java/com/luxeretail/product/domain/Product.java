@@ -7,6 +7,8 @@ import com.luxeretail.shared.domain.CatalogStatus;
 import java.time.Instant;
 import com.luxeretail.shared.domain.valueobject.EmployeeId;
 import java.util.Map;
+import java.util.HashMap;
+import com.luxeretail.product.domain.valueobject.Money;
 import java.util.Objects;
 
 public record Product(ProductId productId, CategoryId categoryId, String name, String slug, String description,
@@ -44,6 +46,26 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
     public Product revise(CategoryId categoryId, String name, String slug, String description, String brand, Instant at) {
         requireEditable(at);
         return new Product(productId, categoryId, name, slug, description, brand, status, createdAt, at, variants, createdByEmployeeId);
+    }
+
+
+    public Product addVariant(Sku sku, String variantName, Map<String, String> options, Money price, Integer weight, Instant at) {
+        requireEditable(at);
+        if (variants.containsKey(sku)) { throw new IllegalStateException("SKU already belongs to the product"); }
+        if (variants.size() >= 98) { throw new IllegalStateException("A product supports at most 98 variants"); }
+        return withVariant(new ProductVariant(sku, productId, variantName, options, price, weight, CatalogStatus.DRAFT, at), at);
+    }
+
+    private Product withVariant(ProductVariant variant, Instant at) {
+        var next = new HashMap<>(variants);
+        next.put(variant.sku(), variant);
+        return new Product(productId, categoryId, name, slug, description, brand, status, createdAt, at, next, createdByEmployeeId);
+    }
+
+    private ProductVariant requireVariant(Sku sku) {
+        var variant = variants.get(sku);
+        if (variant == null) { throw new IllegalArgumentException("SKU does not belong to this product"); }
+        return variant;
     }
 
     private void requireEditable(Instant at) {

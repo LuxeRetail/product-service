@@ -106,3 +106,10 @@ PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}
 Content-Type: application/json
 
 {"categoryId":"{{createRootCategory.response.body.$.categoryId}}","name":"Wireless Headphones Pro","slug":"wireless-headphones-pro","description":"Updated description","brand":"LuxeRetail"}
+
+
+### Add draft variant (SKU must be globally unique)
+POST {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants
+Content-Type: application/json
+
+{"sku":"DEMO-BLACK","variantName":"Black","optionValues":{"color":"Black"},"unitPriceMinor":4999,"currency":"USD","weightGrams":250}

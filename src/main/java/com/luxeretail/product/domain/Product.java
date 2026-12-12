@@ -68,6 +68,18 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
         return withVariant(requireVariant(sku).changePrice(price, at), at);
     }
 
+
+    public Product changeVariantStatus(Sku sku, CatalogStatus next, Instant at) {
+        requireEditable(at);
+        var variant = requireVariant(sku);
+        if (variant.status() == next) { return this; }
+        var changed = withVariant(variant.transitionTo(next, at), at);
+        if (status == CatalogStatus.ACTIVE && changed.variants().values().stream().noneMatch(value -> value.status() == CatalogStatus.ACTIVE)) {
+            throw new IllegalStateException("An active product requires at least one active variant");
+        }
+        return changed;
+    }
+
     private Product withVariant(ProductVariant variant, Instant at) {
         var next = new HashMap<>(variants);
         next.put(variant.sku(), variant);

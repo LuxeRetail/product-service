@@ -127,3 +127,24 @@ PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variant
 Content-Type: application/json
 
 {"unitPriceMinor":5999,"currency":"USD"}
+
+
+### Set variant status to ACTIVE
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/status
+Content-Type: application/json
+
+{"status":"ACTIVE"}
+
+
+### Set variant status to INACTIVE
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+
+### Set variant status to ARCHIVED
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/status
+Content-Type: application/json
+
+{"status":"ARCHIVED"}

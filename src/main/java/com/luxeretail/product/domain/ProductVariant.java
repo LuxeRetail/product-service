@@ -22,6 +22,12 @@ public record ProductVariant(Sku sku, ProductId productId, String variantName, M
         return new ProductVariant(sku, productId, variantName, optionValues, price, weightGrams, status, at);
     }
 
+
+    ProductVariant transitionTo(CatalogStatus next, Instant at) {
+        status.requireTransitionTo(next);
+        return new ProductVariant(sku, productId, variantName, optionValues, unitPrice, weightGrams, next, at);
+    }
+
     public ProductVariant {
         Objects.requireNonNull(sku, "SKU");
         Objects.requireNonNull(productId, "Product ID");

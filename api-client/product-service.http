@@ -42,3 +42,10 @@ GET {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.cat
 
 ### Get unknown category (expected 404)
 GET {{baseUrl}}/api/products/categories/missing-category
+
+
+### Edit category
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}
+Content-Type: application/json
+
+{"name":"Consumer Electronics","slug":"consumer-electronics"}

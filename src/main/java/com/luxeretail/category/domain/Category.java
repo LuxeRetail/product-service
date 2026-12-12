@@ -14,6 +14,21 @@ public record Category(CategoryId categoryId, CategoryId parentCategoryId, Strin
         return new Category(id, parentId, name, slug, CatalogStatus.DRAFT, now, now, employeeId);
     }
 
+
+    public Category revise(String name, String slug, Instant at) {
+        requireEditable(at);
+        return new Category(categoryId, parentCategoryId, name, slug, status, createdAt, at, createdByEmployeeId);
+    }
+
+    private void requireEditable(Instant at) {
+        if (status == CatalogStatus.ARCHIVED) {
+            throw new IllegalStateException("Archived category cannot be changed");
+        }
+        if (at.isBefore(updatedAt)) {
+            throw new IllegalArgumentException("Update time cannot move backwards");
+        }
+    }
+
     public Category {
         Objects.requireNonNull(categoryId, "Category ID");
         Objects.requireNonNull(status, "Category status");

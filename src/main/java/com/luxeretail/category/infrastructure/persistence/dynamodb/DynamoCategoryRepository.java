@@ -54,7 +54,28 @@ public final class DynamoCategoryRepository implements CategoryRepository {
     }
 
     @Override
+    public void update(Category category, Instant expectedUpdatedAt) {
+        try {
+            client.putItem(request -> request.tableName(tableName).item(toItem(category))
+                    .conditionExpression("attribute_exists(category_id) AND updated_at = :expected")
+                    .expressionAttributeValues(Map.of(":expected", AttributeValue.fromS(expectedUpdatedAt.toString()))));
+        } catch (ConditionalCheckFailedException error) {
+            throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
+        }
+    }
+
+    @Override
     public void add(Category category) {
+        try {
+            client.putItem(request -> request.tableName(tableName).item(toItem(category))
+                    .conditionExpression("attribute_not_exists(#id)")
+                    .expressionAttributeNames(Map.of("#id", CATEGORY_ID)));
+        } catch (ConditionalCheckFailedException exception) {
+            throw new IllegalStateException("Category ID already exists", exception);
+        }
+    }
+
+    private Map<String, AttributeValue> toItem(Category category) {
         var item = new HashMap<String, AttributeValue>();
         item.put(CATEGORY_ID, AttributeValue.fromS(category.categoryId().value()));
         item.put("name", AttributeValue.fromS(category.name()));
@@ -68,12 +89,6 @@ public final class DynamoCategoryRepository implements CategoryRepository {
         }
         item.put("created_at", AttributeValue.fromS(category.createdAt().toString()));
         item.put("updated_at", AttributeValue.fromS(category.updatedAt().toString()));
-        try {
-            client.putItem(request -> request.tableName(tableName).item(item)
-                    .conditionExpression("attribute_not_exists(#id)")
-                    .expressionAttributeNames(Map.of("#id", CATEGORY_ID)));
-        } catch (ConditionalCheckFailedException exception) {
-            throw new IllegalStateException("Category ID already exists", exception);
-        }
+        return item;
     }
 }

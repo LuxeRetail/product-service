@@ -13,7 +13,13 @@ import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 @Configuration(proxyBeanMethods = false)
+
 class CategoryConfiguration {
+    @Bean
+    com.luxeretail.category.application.port.inbound.EditCategoryUseCase editCategory(CategoryRepository categories) {
+        return new com.luxeretail.category.application.service.EditCategoryService(categories, Clock.systemUTC());
+    }
+
     @Bean
     GetCategoryUseCase getCategoryUseCase(CategoryRepository categories) {
         return new GetCategoryService(categories);

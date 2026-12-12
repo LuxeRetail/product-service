@@ -9,4 +9,6 @@ public interface CategoryRepository {
     boolean existsById(CategoryId id);
 
     void add(Category category);
+
+    void update(Category category, java.time.Instant expectedUpdatedAt);
 }

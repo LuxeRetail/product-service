@@ -59,6 +59,41 @@ public final class DynamoProductRepository implements ProductRepository {
         return Optional.ofNullable(item.get(key)).map(AttributeValue::s).orElse(null);
     }
 
+
+    public void save(Product product, Instant expectedUpdatedAt) {
+        if (product.variants().size() > 98) { throw new IllegalStateException("A product supports at most 98 variants"); }
+        var writes = new ArrayList<TransactWriteItem>();
+        writes.add(TransactWriteItem.builder().put(put -> put.tableName(productsTable).item(toItem(product))
+                .conditionExpression("attribute_exists(product_id) AND updated_at = :expected")
+                .expressionAttributeValues(Map.of(":expected", text(expectedUpdatedAt.toString())))).build());
+        for (var variant : product.variants().values()) {
+            writes.add(TransactWriteItem.builder().put(put -> put.tableName(variantsTable).item(toItem(variant))
+                    .conditionExpression("attribute_not_exists(sku) OR product_id = :owner")
+                    .expressionAttributeValues(Map.of(":owner", text(product.productId().value())))).build());
+        }
+        try {
+            client.transactWriteItems(request -> request.transactItems(writes));
+        } catch (TransactionCanceledException error) {
+            throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
+        }
+    }
+
+    private Map<String, AttributeValue> toItem(ProductVariant variant) {
+        var item = new HashMap<String, AttributeValue>();
+        item.put("sku", text(variant.sku().value()));
+        item.put("product_id", text(variant.productId().value()));
+        item.put("unit_price_minor", AttributeValue.fromN(Long.toString(variant.unitPrice().minorUnits())));
+        item.put("currency", text(variant.unitPrice().currency().getCurrencyCode()));
+        item.put("status", text(variant.status().name()));
+        item.put("updated_at", text(variant.updatedAt().toString()));
+        var options = new HashMap<String, AttributeValue>();
+        variant.optionValues().forEach((key, value) -> options.put(key, text(value)));
+        item.put("option_values", AttributeValue.builder().m(options).build());
+        if (variant.variantName() != null) { item.put("variant_name", text(variant.variantName())); }
+        if (variant.weightGrams() != null) { item.put("weight_grams", AttributeValue.fromN(variant.weightGrams().toString())); }
+        return item;
+    }
+
     public void add(Product product) {
         try {
             client.putItem(request -> request.tableName(productsTable).item(toItem(product))

@@ -40,6 +40,17 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
         }
     }
 
+
+    public Product revise(CategoryId categoryId, String name, String slug, String description, String brand, Instant at) {
+        requireEditable(at);
+        return new Product(productId, categoryId, name, slug, description, brand, status, createdAt, at, variants, createdByEmployeeId);
+    }
+
+    private void requireEditable(Instant at) {
+        if (status == CatalogStatus.ARCHIVED) { throw new IllegalStateException("Archived product cannot be changed"); }
+        if (at.isBefore(updatedAt)) { throw new IllegalArgumentException("Update time cannot move backwards"); }
+    }
+
     public boolean isSellable(Sku sku) {
         var variant = variants.get(Objects.requireNonNull(sku, "SKU"));
         return status == CatalogStatus.ACTIVE && variant != null && variant.status() == CatalogStatus.ACTIVE;

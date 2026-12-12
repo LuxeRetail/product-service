@@ -11,7 +11,13 @@ import org.springframework.context.annotation.*;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 @Configuration(proxyBeanMethods=false)
 
+
 class ProductConfiguration {
+    @Bean
+    com.luxeretail.product.application.port.inbound.EditProductUseCase editProduct(ProductRepository products, CategoryCatalog categories) {
+        return new com.luxeretail.product.application.service.EditProductService(products, categories, Clock.systemUTC());
+    }
+
     @Bean
     com.luxeretail.product.application.port.inbound.GetProductUseCase getProduct(ProductRepository products) {
         return new com.luxeretail.product.application.service.GetProductService(products);

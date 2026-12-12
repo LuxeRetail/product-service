@@ -16,6 +16,12 @@ public record ProductVariant(Sku sku, ProductId productId, String variantName, M
         return new ProductVariant(sku, productId, name, options, unitPrice, weight, status, at);
     }
 
+
+    ProductVariant changePrice(Money price, Instant at) {
+        if (status == CatalogStatus.ARCHIVED) { throw new IllegalStateException("Archived variant cannot be repriced"); }
+        return new ProductVariant(sku, productId, variantName, optionValues, price, weightGrams, status, at);
+    }
+
     public ProductVariant {
         Objects.requireNonNull(sku, "SKU");
         Objects.requireNonNull(productId, "Product ID");

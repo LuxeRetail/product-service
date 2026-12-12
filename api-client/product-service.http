@@ -120,3 +120,10 @@ PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variant
 Content-Type: application/json
 
 {"variantName":"Matte Black","optionValues":{"color":"Matte Black"},"weightGrams":240}
+
+
+### Set variant price in minor currency units
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/price
+Content-Type: application/json
+
+{"unitPriceMinor":5999,"currency":"USD"}

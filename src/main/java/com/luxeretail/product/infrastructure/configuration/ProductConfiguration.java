@@ -14,7 +14,13 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 
 
+
 class ProductConfiguration {
+    @Bean
+    com.luxeretail.product.application.port.inbound.SetVariantPriceUseCase variantPrice(ProductRepository products) {
+        return new com.luxeretail.product.application.service.SetVariantPriceService(products, Clock.systemUTC());
+    }
+
     @Bean
     com.luxeretail.product.application.port.inbound.EditVariantUseCase editVariant(ProductRepository products) {
         return new com.luxeretail.product.application.service.EditVariantService(products, Clock.systemUTC());

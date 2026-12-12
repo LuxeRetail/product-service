@@ -62,6 +62,12 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
         return withVariant(requireVariant(sku).revise(name, options, weight, at), at);
     }
 
+
+    public Product changeVariantPrice(Sku sku, Money price, Instant at) {
+        requireEditable(at);
+        return withVariant(requireVariant(sku).changePrice(price, at), at);
+    }
+
     private Product withVariant(ProductVariant variant, Instant at) {
         var next = new HashMap<>(variants);
         next.put(variant.sku(), variant);

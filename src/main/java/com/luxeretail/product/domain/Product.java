@@ -80,6 +80,17 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
         return changed;
     }
 
+
+    public Product transitionTo(CatalogStatus next, Instant at) {
+        status.requireTransitionTo(next);
+        if (status == next) { return this; }
+        requireEditable(at);
+        if (next == CatalogStatus.ACTIVE && variants.values().stream().noneMatch(value -> value.status() == CatalogStatus.ACTIVE)) {
+            throw new IllegalStateException("Publishing requires at least one active variant");
+        }
+        return new Product(productId, categoryId, name, slug, description, brand, next, createdAt, at, variants, createdByEmployeeId);
+    }
+
     private Product withVariant(ProductVariant variant, Instant at) {
         var next = new HashMap<>(variants);
         next.put(variant.sku(), variant);

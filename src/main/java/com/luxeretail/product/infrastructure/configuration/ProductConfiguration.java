@@ -16,7 +16,13 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 
 
+
 class ProductConfiguration {
+    @Bean
+    com.luxeretail.product.application.port.inbound.ChangeProductStatusUseCase productStatus(ProductRepository products, CategoryCatalog categories) {
+        return new com.luxeretail.product.application.service.ChangeProductStatusService(products, categories, Clock.systemUTC());
+    }
+
     @Bean
     com.luxeretail.product.application.port.inbound.ChangeVariantStatusUseCase variantStatus(ProductRepository products) {
         return new com.luxeretail.product.application.service.ChangeVariantStatusService(products, Clock.systemUTC());

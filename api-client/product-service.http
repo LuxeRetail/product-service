@@ -148,3 +148,24 @@ PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variant
 Content-Type: application/json
 
 {"status":"ARCHIVED"}
+
+
+### Set product status to ACTIVE (activation requires an active variant and category hierarchy)
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
+Content-Type: application/json
+
+{"status":"ACTIVE"}
+
+
+### Set product status to INACTIVE (activation requires an active variant and category hierarchy)
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+
+### Set product status to ARCHIVED (activation requires an active variant and category hierarchy)
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
+Content-Type: application/json
+
+{"status":"ARCHIVED"}

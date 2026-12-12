@@ -69,7 +69,7 @@ Creation and update timestamps on existing categories remain intact.
 
 ## Category and product use cases
 
-Use `api-client/product-service.http` with the VS Code REST Client extension.
+Use [product-service.http](../api-gateway/api-client/http/product-service.http) with the VS Code REST Client extension.
 Its default address is `http://localhost:8080`, through api-gateway.
 The direct product-service Compose port remains `http://localhost:8083`; when using it,
 change the health request path to `/actuator/health`.
@@ -139,7 +139,7 @@ Apply migrations explicitly before using the APIs; startup does not mutate schem
 From infrastructure-service in PowerShell:
 
 ```powershell
-docker compose up -d dynamodb
+docker compose up -d product-db
 docker compose build product-migrations
 docker compose run --rm --no-deps product-migrations up
 docker compose run --rm --no-deps product-migrations status

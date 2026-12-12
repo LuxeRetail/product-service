@@ -1,5 +1,8 @@
 @baseUrl = http://localhost:8083
 @employeeId = EMP-001
+# Run requests from top to bottom. Run Create root category, Create draft product and Add draft variant once per demo.
+# Retirement examples at the end hide the product; create new records for another demo.
+# Staff endpoints are currently unprotected; authentication will be added later.
 
 ### Health
 GET {{baseUrl}}/actuator/health
@@ -65,20 +68,6 @@ Content-Type: application/json
 {"status":"ACTIVE"}
 
 
-### Set category status to INACTIVE
-PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
-Content-Type: application/json
-
-{"status":"INACTIVE"}
-
-
-### Set category status to ARCHIVED
-PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
-Content-Type: application/json
-
-{"status":"ARCHIVED"}
-
-
 ### Browse root categories (follow nextCursor until null, including empty pages)
 GET {{baseUrl}}/api/products/categories?parentCategoryId=root&limit=25
 
@@ -108,46 +97,33 @@ Content-Type: application/json
 {"categoryId":"{{createRootCategory.response.body.$.categoryId}}","name":"Wireless Headphones Pro","slug":"wireless-headphones-pro","description":"Updated description","brand":"LuxeRetail"}
 
 
-### Add draft variant (SKU must be globally unique)
+### Add draft variant (generates a unique SKU for this run)
+# @name addVariant
 POST {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants
 Content-Type: application/json
 
-{"sku":"DEMO-BLACK","variantName":"Black","optionValues":{"color":"Black"},"unitPriceMinor":4999,"currency":"USD","weightGrams":250}
+{"sku":"DEMO-{{$guid}}","variantName":"Black","optionValues":{"color":"Black"},"unitPriceMinor":4999,"currency":"USD","weightGrams":250}
 
 
 ### Edit variant details (SKU remains the identity)
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/{{addVariant.request.body.$.sku}}
 Content-Type: application/json
 
 {"variantName":"Matte Black","optionValues":{"color":"Matte Black"},"weightGrams":240}
 
 
 ### Set variant price in minor currency units
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/price
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/{{addVariant.request.body.$.sku}}/price
 Content-Type: application/json
 
 {"unitPriceMinor":5999,"currency":"USD"}
 
 
 ### Set variant status to ACTIVE
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/status
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/{{addVariant.request.body.$.sku}}/status
 Content-Type: application/json
 
 {"status":"ACTIVE"}
-
-
-### Set variant status to INACTIVE
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/status
-Content-Type: application/json
-
-{"status":"INACTIVE"}
-
-
-### Set variant status to ARCHIVED
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/DEMO-BLACK/status
-Content-Type: application/json
-
-{"status":"ARCHIVED"}
 
 
 ### Set product status to ACTIVE (activation requires an active variant and category hierarchy)
@@ -155,20 +131,6 @@ PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
 Content-Type: application/json
 
 {"status":"ACTIVE"}
-
-
-### Set product status to INACTIVE (activation requires an active variant and category hierarchy)
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
-Content-Type: application/json
-
-{"status":"INACTIVE"}
-
-
-### Set product status to ARCHIVED (activation requires an active variant and category hierarchy)
-PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
-Content-Type: application/json
-
-{"status":"ARCHIVED"}
 
 
 ### Storefront products by category (follow nextCursor until null)
@@ -179,4 +141,44 @@ GET {{baseUrl}}/api/products?storefront=false&limit=25
 
 
 ### Checkout SKU lookup (requires active product, variant and category hierarchy)
-GET {{baseUrl}}/api/products/variants/DEMO-BLACK
+GET {{baseUrl}}/api/products/variants/{{addVariant.request.body.$.sku}}
+### Set product status to INACTIVE (activation requires an active variant and category hierarchy)
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+
+### Set variant status to INACTIVE
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/{{addVariant.request.body.$.sku}}/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+
+### Set variant status to ARCHIVED
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/variants/{{addVariant.request.body.$.sku}}/status
+Content-Type: application/json
+
+{"status":"ARCHIVED"}
+
+
+### Set product status to ARCHIVED (activation requires an active variant and category hierarchy)
+PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
+Content-Type: application/json
+
+{"status":"ARCHIVED"}
+
+
+### Set category status to INACTIVE
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+
+### Set category status to ARCHIVED
+PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/status
+Content-Type: application/json
+
+{"status":"ARCHIVED"}

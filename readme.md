@@ -65,3 +65,84 @@ and is unverified. Replace this input with the authenticated employee identity w
 The category stores created_by_employee_id. Migration 002 marks historical creators as DynamoDB NULL,
 meaning unknown, and preserves any existing creator. It is safe to retry and handles paginated tables.
 Creation and update timestamps on existing categories remain intact.
+
+
+## Category and product use cases
+
+Use `api-client/product-service.http` with the VS Code REST Client extension.
+Its default address is `http://localhost:8083`, the direct product-service Compose port.
+Run the named create requests before the requests that reference their IDs. The SKU is generated
+by Add draft variant and reused from that request. Retirement examples come last.
+
+| Feature | Method and path | Purpose |
+| --- | --- | --- |
+| Category | POST `/api/products/categories` | Create a draft, with employeeId |
+| Category | GET `/api/products/categories/{id}` | Read details and creator |
+| Category | PUT `/api/products/categories/{id}` | Replace name and slug |
+| Category | PUT `/api/products/categories/{id}/parent` | Move, with ancestor cycle protection; null makes a root |
+| Category | PUT `/api/products/categories/{id}/status` | Activate, deactivate, reactivate or archive |
+| Category | GET `/api/products/categories` | Browse; optional parentCategoryId (`root` for roots), status, limit, cursor |
+| Category | GET `/api/products/categories/{id}/breadcrumb` | Resolve the root-to-category path |
+| Product | POST `/api/products` | Create a draft in an existing, nonarchived category, with employeeId |
+| Product | GET `/api/products/{id}` | Read product, variants and creator |
+| Product | PUT `/api/products/{id}` | Replace descriptive fields and category assignment |
+| Product | POST `/api/products/{id}/variants` | Add a draft variant with a globally unique SKU |
+| Product | PUT `/api/products/{id}/variants/{sku}` | Replace name, options and optional weight |
+| Product | PUT `/api/products/{id}/variants/{sku}/price` | Set integer minor units and ISO currency |
+| Product | PUT `/api/products/{id}/variants/{sku}/status` | Activate, deactivate or retire a variant |
+| Product | PUT `/api/products/{id}/status` | Publish, deactivate, reactivate or archive |
+| Product | GET `/api/products` | Storefront browsing; categoryId, limit and cursor supported |
+| Product | GET `/api/products?storefront=false` | Staff browsing, including drafts; optional status filter |
+| Product | GET `/api/products/variants/{sku}` | Resolve a sellable SKU and current catalog price for checkout |
+
+PUT requests replace the fields shown in the API client. They are not partial PATCH requests.
+Lifecycle: DRAFT -> ACTIVE or ARCHIVED; ACTIVE -> INACTIVE or ARCHIVED;
+INACTIVE -> ACTIVE or ARCHIVED. ARCHIVED is terminal. Repeating the same status is a no-op.
+Archive replaces physical deletion, preserving references held by other services.
+
+A product requires an active variant and active category ancestry to publish. A published product
+cannot lose its final active variant. Deactivate the product before retiring that variant.
+Deactivating a category hides its products from storefront browsing and sellable SKU lookup;
+it does not rewrite every descendant or product. Category selection is an exact category match,
+not an automatic subtree search. Category breadcrumb resolves ancestry separately.
+
+Creators and creation times remain unchanged by edits. employeeId is caller supplied and unverified;
+existing unknown creators remain unknown. Authentication and staff authorization are future work.
+Catalog price is not a stock check or a guaranteed order price: Order must validate and snapshot its price,
+and Inventory owns stock and reservations.
+
+Domain objects enforce local invariants without Spring or AWS dependencies. Application services use
+inbound contracts and outbound repositories; feature infrastructure implements those contracts.
+Product variants belong to the Product aggregate. Product infrastructure bridges category availability
+through its CategoryCatalog outbound contract. The shared package holds lifecycle, technical errors,
+pagination, the DynamoDB client and migration infrastructure.
+
+Writes use optimistic updated_at conditions; product/variant writes are a DynamoDB transaction,
+including global SKU ownership checks. Conflicting writes return 409; reload and retry deliberately.
+This transaction design caps a product at 98 variants; DynamoDB item and transaction byte limits still apply.
+Category moves condition-check their ancestor versions. Category availability checks and product writes
+are separate aggregate operations, so sellability is checked again when browsing or resolving a SKU.
+
+Browsing currently uses bounded, filtered DynamoDB scans and per-product aggregate reads. Always follow
+nextCursor until null, even when an intermediate page is empty. limit bounds scanned items, not the
+number of matching results. This is a functional baseline; high-volume search needs access-pattern
+indexes or a search projection. Slugs are descriptive and are not globally unique identifiers.
+
+Migration V003CreateProductCatalog creates `products` (product_id partition key) and
+`product_variants` (sku partition key). Existing category records are preserved. Product headers retain
+variant_skus so aggregate reads avoid scanning all variants. Table names can be overridden with
+PRODUCT_TABLE_NAME and VARIANT_TABLE_NAME; CATEGORY_TABLE_NAME remains supported.
+Apply migrations explicitly before using the APIs; startup does not mutate schema.
+
+From infrastructure-service in PowerShell:
+
+```powershell
+docker compose up -d dynamodb
+docker compose build product-migrations
+docker compose run --rm --no-deps product-migrations up
+docker compose run --rm --no-deps product-migrations status
+docker compose up -d --build product-service
+```
+
+The persistent DynamoDB volume survives container restarts. Do not use `down -v` when retaining data.
+For domain regression tests, run `mvn test` from product-service with Java 17 and Maven.

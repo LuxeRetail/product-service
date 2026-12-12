@@ -10,7 +10,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 @Configuration(proxyBeanMethods=false)
+
 class ProductConfiguration {
+    @Bean
+    com.luxeretail.product.application.port.inbound.GetProductUseCase getProduct(ProductRepository products) {
+        return new com.luxeretail.product.application.service.GetProductService(products);
+    }
+
     @Bean
     ProductRepository products(DynamoDbClient client,
             @Value("${product.dynamodb.table-name:products}") String productsTable,

@@ -95,3 +95,7 @@ POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {"categoryId":"{{createRootCategory.response.body.$.categoryId}}","name":"Wireless Headphones","slug":"wireless-headphones","description":"Over-ear headphones","brand":"LuxeRetail","employeeId":"{{employeeId}}"}
+
+
+### Get product including its variants and creator
+GET {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}

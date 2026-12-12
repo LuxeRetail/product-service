@@ -20,6 +20,32 @@ public final class DynamoProductRepository implements ProductRepository {
         this.variantsTable = variantsTable;
     }
 
+
+    public com.luxeretail.shared.application.Page<Product> list(String categoryId, String status, int limit, String cursor) {
+        var request = ScanRequest.builder().tableName(productsTable).consistentRead(true).limit(limit);
+        var filters = new ArrayList<String>();
+        var values = new HashMap<String, AttributeValue>();
+        var names = new HashMap<String, String>();
+        if (categoryId != null) {
+            filters.add("category_id = :category");
+            values.put(":category", text(categoryId));
+        }
+        if (status != null) {
+            filters.add("#status = :status");
+            names.put("#status", "status");
+            values.put(":status", text(status));
+        }
+        if (!filters.isEmpty()) { request.filterExpression(String.join(" AND ", filters)); }
+        if (!values.isEmpty()) { request.expressionAttributeValues(values); }
+        if (!names.isEmpty()) { request.expressionAttributeNames(names); }
+        if (cursor != null) { request.exclusiveStartKey(Map.of("product_id", text(cursor))); }
+        var result = client.scan(request.build());
+        var products = result.items().stream().map(item -> findById(new ProductId(item.get("product_id").s())))
+                .flatMap(Optional::stream).toList();
+        String next = result.hasLastEvaluatedKey() ? result.lastEvaluatedKey().get("product_id").s() : null;
+        return new com.luxeretail.shared.application.Page<>(products, next);
+    }
+
     public Optional<Product> findById(ProductId id) {
         var item = client.getItem(request -> request.tableName(productsTable)
                 .key(Map.of("product_id", text(id.value()))).consistentRead(true)).item();

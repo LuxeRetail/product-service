@@ -169,3 +169,10 @@ PUT {{baseUrl}}/api/products/{{createProduct.response.body.$.productId}}/status
 Content-Type: application/json
 
 {"status":"ARCHIVED"}
+
+
+### Storefront products by category (follow nextCursor until null)
+GET {{baseUrl}}/api/products?categoryId={{createRootCategory.response.body.$.categoryId}}&limit=25
+
+### Staff catalog including drafts
+GET {{baseUrl}}/api/products?storefront=false&limit=25

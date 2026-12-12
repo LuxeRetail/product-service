@@ -12,14 +12,20 @@ public final class CategoryCatalogAdapter implements CategoryCatalog {
         var category = categories.findById(new CategoryId(id)).orElseThrow(() -> new CatalogNotFoundException("Category not found"));
         if (category.status() == CatalogStatus.ARCHIVED) { throw new IllegalStateException("Category is archived"); }
     }
+
     public void requireActive(String id) {
+        if (!isActive(id)) { throw new IllegalStateException("Category hierarchy is not active"); }
+    }
+    public boolean isActive(String id) {
         var visited = new HashSet<CategoryId>();
         var cursor = new CategoryId(id);
         while (cursor != null) {
             if (!visited.add(cursor)) { throw new IllegalStateException("Category hierarchy contains a cycle"); }
-            var category = categories.findById(cursor).orElseThrow(() -> new CatalogNotFoundException("Category not found"));
-            if (category.status() != CatalogStatus.ACTIVE) { throw new IllegalStateException("Category hierarchy is not active"); }
+            var found = categories.findById(cursor);
+            if (found.isEmpty() || found.get().status() != CatalogStatus.ACTIVE) { return false; }
+            var category = found.get();
             cursor = category.parentCategoryId();
         }
+        return true;
     }
 }

@@ -35,3 +35,10 @@ Content-Type: application/json
   "name": "Invalid creator",
   "slug": "invalid-creator"
 }
+
+
+### Get created category (send Create root category first)
+GET {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}
+
+### Get unknown category (expected 404)
+GET {{baseUrl}}/api/products/categories/missing-category

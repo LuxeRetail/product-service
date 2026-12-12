@@ -4,6 +4,8 @@ import com.luxeretail.category.application.port.inbound.CreateCategoryUseCase;
 import com.luxeretail.category.application.port.outbound.CategoryRepository;
 import com.luxeretail.category.application.service.CreateCategoryService;
 import com.luxeretail.category.infrastructure.persistence.dynamodb.DynamoCategoryRepository;
+import com.luxeretail.category.application.port.inbound.GetCategoryUseCase;
+import com.luxeretail.category.application.service.GetCategoryService;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +14,11 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 @Configuration(proxyBeanMethods = false)
 class CategoryConfiguration {
+    @Bean
+    GetCategoryUseCase getCategoryUseCase(CategoryRepository categories) {
+        return new GetCategoryService(categories);
+    }
+
     @Bean
     CategoryRepository dynamoCategoryRepository(DynamoDbClient categoryDynamoClient,
             @Value("${category.dynamodb.table-name}") String tableName) {

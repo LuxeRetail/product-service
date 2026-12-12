@@ -3,6 +3,10 @@ package com.luxeretail.category.infrastructure.persistence.dynamodb;
 import com.luxeretail.category.application.port.outbound.CategoryRepository;
 import com.luxeretail.category.domain.Category;
 import com.luxeretail.category.domain.valueobject.CategoryId;
+import com.luxeretail.shared.domain.CatalogStatus;
+import com.luxeretail.shared.domain.valueobject.EmployeeId;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.HashMap;
 import java.util.Map;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
@@ -17,6 +21,26 @@ public final class DynamoCategoryRepository implements CategoryRepository {
     public DynamoCategoryRepository(DynamoDbClient client, String tableName) {
         this.client = client;
         this.tableName = tableName;
+    }
+
+    @Override
+    public Optional<Category> findById(CategoryId id) {
+        var item = client.getItem(request -> request.tableName(tableName)
+                .key(Map.of(CATEGORY_ID, AttributeValue.fromS(id.value())))
+                .consistentRead(true)).item();
+        if (item.isEmpty()) {
+            return Optional.empty();
+        }
+        String parentId = optionalText(item, "parent_category_id");
+        String creatorId = optionalText(item, "created_by_employee_id");
+        return Optional.of(new Category(id, parentId == null ? null : new CategoryId(parentId),
+                item.get("name").s(), item.get("slug").s(), CatalogStatus.valueOf(item.get("status").s()),
+                Instant.parse(item.get("created_at").s()), Instant.parse(item.get("updated_at").s()),
+                creatorId == null ? null : new EmployeeId(creatorId)));
+    }
+
+    private static String optionalText(Map<String, AttributeValue> item, String key) {
+        return Optional.ofNullable(item.get(key)).map(AttributeValue::s).orElse(null);
     }
 
     @Override

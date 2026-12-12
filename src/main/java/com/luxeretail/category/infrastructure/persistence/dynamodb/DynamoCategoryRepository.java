@@ -31,16 +31,50 @@ public final class DynamoCategoryRepository implements CategoryRepository {
         if (item.isEmpty()) {
             return Optional.empty();
         }
+        return Optional.of(fromItem(item));
+    }
+
+    private Category fromItem(Map<String, AttributeValue> item) {
+        var id = new CategoryId(item.get(CATEGORY_ID).s());
         String parentId = optionalText(item, "parent_category_id");
         String creatorId = optionalText(item, "created_by_employee_id");
-        return Optional.of(new Category(id, parentId == null ? null : new CategoryId(parentId),
+        return new Category(id, parentId == null ? null : new CategoryId(parentId),
                 item.get("name").s(), item.get("slug").s(), CatalogStatus.valueOf(item.get("status").s()),
                 Instant.parse(item.get("created_at").s()), Instant.parse(item.get("updated_at").s()),
-                creatorId == null ? null : new EmployeeId(creatorId)));
+                creatorId == null ? null : new EmployeeId(creatorId));
     }
 
     private static String optionalText(Map<String, AttributeValue> item, String key) {
         return Optional.ofNullable(item.get(key)).map(AttributeValue::s).orElse(null);
+    }
+
+
+    @Override
+    public com.luxeretail.shared.application.Page<Category> list(String parentId, String status, int limit, String cursor) {
+        var request = software.amazon.awssdk.services.dynamodb.model.ScanRequest.builder().tableName(tableName)
+                .consistentRead(true).limit(limit);
+        var filters = new java.util.ArrayList<String>();
+        var names = new HashMap<String, String>();
+        var values = new HashMap<String, AttributeValue>();
+        if (parentId != null) {
+            if (parentId.equals("root")) { filters.add("attribute_not_exists(parent_category_id)"); }
+            else {
+                filters.add("parent_category_id = :parent");
+                values.put(":parent", AttributeValue.fromS(parentId));
+            }
+        }
+        if (status != null) {
+            filters.add("#status = :status");
+            names.put("#status", "status");
+            values.put(":status", AttributeValue.fromS(status));
+        }
+        if (!filters.isEmpty()) { request.filterExpression(String.join(" AND ", filters)); }
+        if (!names.isEmpty()) { request.expressionAttributeNames(names); }
+        if (!values.isEmpty()) { request.expressionAttributeValues(values); }
+        if (cursor != null) { request.exclusiveStartKey(Map.of(CATEGORY_ID, AttributeValue.fromS(cursor))); }
+        var result = client.scan(request.build());
+        String next = result.hasLastEvaluatedKey() ? result.lastEvaluatedKey().get(CATEGORY_ID).s() : null;
+        return new com.luxeretail.shared.application.Page<>(result.items().stream().map(this::fromItem).toList(), next);
     }
 
     @Override

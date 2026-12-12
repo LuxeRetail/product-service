@@ -6,6 +6,8 @@ import com.luxeretail.category.domain.valueobject.CategoryId;
 public interface CategoryRepository {
     java.util.Optional<Category> findById(CategoryId id);
 
+    com.luxeretail.shared.application.Page<Category> list(String parentId, String status, int limit, String cursor);
+
     boolean existsById(CategoryId id);
 
     void add(Category category);

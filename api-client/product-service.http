@@ -77,3 +77,13 @@ PUT {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.cat
 Content-Type: application/json
 
 {"status":"ARCHIVED"}
+
+
+### Browse root categories (follow nextCursor until null, including empty pages)
+GET {{baseUrl}}/api/products/categories?parentCategoryId=root&limit=25
+
+### Browse active categories
+GET {{baseUrl}}/api/products/categories?status=ACTIVE&limit=25
+
+### Category breadcrumb
+GET {{baseUrl}}/api/products/categories/{{createRootCategory.response.body.$.categoryId}}/breadcrumb

@@ -16,7 +16,13 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 
 
+
 class CategoryConfiguration {
+    @Bean
+    com.luxeretail.category.application.port.inbound.BrowseCategoriesUseCase browseCategories(CategoryRepository categories) {
+        return new com.luxeretail.category.application.service.BrowseCategoriesService(categories);
+    }
+
     @Bean
     com.luxeretail.category.application.port.inbound.ChangeCategoryStatusUseCase categoryStatus(CategoryRepository categories) {
         return new com.luxeretail.category.application.service.ChangeCategoryStatusService(categories, Clock.systemUTC());

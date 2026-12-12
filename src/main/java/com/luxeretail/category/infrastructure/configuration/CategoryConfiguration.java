@@ -50,7 +50,7 @@ class CategoryConfiguration {
     }
 
     @Bean
-    CreateCategoryUseCase createCategoryUseCase(CategoryRepository categories) {
-        return new CreateCategoryService(categories, Clock.systemUTC());
+    CreateCategoryUseCase createCategoryUseCase(CategoryRepository categories, com.luxeretail.shared.application.EmployeeDirectory employees) {
+        return new CreateCategoryService(categories, Clock.systemUTC(), employees);
     }
 }

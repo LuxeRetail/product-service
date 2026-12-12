@@ -1,4 +1,7 @@
 spring:
+  jackson:
+    deserialization:
+      accept-float-as-int: false
   application:
     name: product-service
   profiles:
@@ -27,3 +30,8 @@ product:
   dynamodb:
     table-name: ${PRODUCT_TABLE_NAME:products}
     variant-table-name: ${VARIANT_TABLE_NAME:product_variants}
+
+app:
+  user-service:
+    base-url: ${USER_SERVICE_URL:http://localhost:8081}
+    token: ${USER_SERVICE_TOKEN:}

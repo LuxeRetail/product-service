@@ -12,14 +12,17 @@ import java.util.UUID;
 public final class CreateCategoryService implements CreateCategoryUseCase {
     private final CategoryRepository categories;
     private final Clock clock;
+    private final com.luxeretail.shared.application.EmployeeDirectory employees;
 
-    public CreateCategoryService(CategoryRepository categories, Clock clock) {
+    public CreateCategoryService(CategoryRepository categories, Clock clock, com.luxeretail.shared.application.EmployeeDirectory employees) {
         this.categories = categories;
         this.clock = clock;
+        this.employees = employees;
     }
 
     @Override
     public CategoryId execute(Command command) {
+        employees.requireActive(command.employeeId());
         CategoryId id = new CategoryId(UUID.randomUUID().toString());
         CategoryId parentId = command.parentCategoryId() == null ? null : new CategoryId(command.parentCategoryId());
         Category category = Category.createDraft(id, parentId, command.name(), command.slug(), clock.instant(), new EmployeeId(command.employeeId()));

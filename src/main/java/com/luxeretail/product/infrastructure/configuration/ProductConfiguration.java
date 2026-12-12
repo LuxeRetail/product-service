@@ -74,7 +74,7 @@ class ProductConfiguration {
     @Bean
     CategoryCatalog productCategories(CategoryRepository categories) { return new CategoryCatalogAdapter(categories); }
     @Bean
-    CreateProductUseCase createProduct(ProductRepository products, CategoryCatalog categories) {
-        return new CreateProductService(products, categories, Clock.systemUTC());
+    CreateProductUseCase createProduct(ProductRepository products, CategoryCatalog categories, com.luxeretail.shared.application.EmployeeDirectory employees) {
+        return new CreateProductService(products, categories, Clock.systemUTC(), employees);
     }
 }

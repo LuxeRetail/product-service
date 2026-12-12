@@ -176,3 +176,11 @@ an `errors` array of field names and messages; malformed or missing JSON returns
 Supported currency codes and valid lifecycle transitions remain checked by domain/application rules.
 Validation annotations stay in the presentation layer; domain invariants also protect non-HTTP callers.
 No database migration is needed for these boundary checks. Validation examples are in the .http client.
+
+## Cross-service references
+
+Creating a category/product requires an existing ACTIVE User employee. Configure `USER_SERVICE_URL`
+and `USER_SERVICE_TOKEN` for standalone runs, or use the infrastructure launcher. Unknown employees
+return 404, inactive employees 409, and failed User communication/authentication 503 without a catalog write.
+`GET /api/products/variants/{sku}/catalog` returns existing identity/status for Inventory, including drafts;
+`GET /api/products/variants/{sku}` remains the stricter sellable contract.

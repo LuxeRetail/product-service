@@ -176,3 +176,7 @@ GET {{baseUrl}}/api/products?categoryId={{createRootCategory.response.body.$.cat
 
 ### Staff catalog including drafts
 GET {{baseUrl}}/api/products?storefront=false&limit=25
+
+
+### Checkout SKU lookup (requires active product, variant and category hierarchy)
+GET {{baseUrl}}/api/products/variants/DEMO-BLACK

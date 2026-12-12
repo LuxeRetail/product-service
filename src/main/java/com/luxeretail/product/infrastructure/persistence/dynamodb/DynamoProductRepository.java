@@ -46,6 +46,12 @@ public final class DynamoProductRepository implements ProductRepository {
         return new com.luxeretail.shared.application.Page<>(products, next);
     }
 
+
+    public Optional<Product> findBySku(Sku sku) {
+        var item = client.getItem(request -> request.tableName(variantsTable).key(Map.of("sku", text(sku.value()))).consistentRead(true)).item();
+        return item.isEmpty() ? Optional.empty() : findById(new ProductId(item.get("product_id").s()));
+    }
+
     public Optional<Product> findById(ProductId id) {
         var item = client.getItem(request -> request.tableName(productsTable)
                 .key(Map.of("product_id", text(id.value()))).consistentRead(true)).item();

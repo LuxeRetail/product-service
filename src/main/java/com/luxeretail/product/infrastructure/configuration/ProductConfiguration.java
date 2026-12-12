@@ -18,7 +18,13 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 
 
+
 class ProductConfiguration {
+    @Bean
+    com.luxeretail.product.application.port.inbound.GetSellableSkuUseCase sellableSku(ProductRepository products, CategoryCatalog categories) {
+        return new com.luxeretail.product.application.service.GetSellableSkuService(products, categories);
+    }
+
     @Bean
     com.luxeretail.product.application.port.inbound.BrowseProductsUseCase browseProducts(ProductRepository products, CategoryCatalog categories) {
         return new com.luxeretail.product.application.service.BrowseProductsService(products, categories);

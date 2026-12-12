@@ -1,0 +1,5 @@
+app:
+  security:
+    mode: local
+    local-jwt:
+      secret: ${LOCAL_JWT_SECRET:luxe-retail-local-dev-jwt-secret-key-min-32-chars!!}

@@ -14,25 +14,31 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public final class HttpEmployeeDirectory implements EmployeeDirectory {
     private final RestClient client;
-    private final String token;
+    private final ServiceTokenProvider tokens;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public HttpEmployeeDirectory(@Value("${app.user-service.base-url:http://localhost:8081}") String baseUrl,
-                                 @Value("${app.user-service.token:}") String token) {
-        this.token = token;
+                                 ServiceTokenProvider tokens) {
+        this.tokens = tokens;
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
         factory.setReadTimeout(5000);
         client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
+    /** Visible for tests that supply a fixed token. */
+    public HttpEmployeeDirectory(String baseUrl, String token) {
+        this(baseUrl, ServiceTokenProvider.fixed(token));
+    }
+
     @Override
     public void requireActive(String employeeId) {
-        if (token.isBlank()) {
+        if (!tokens.configured()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "User service credentials are not configured");
         }
         try {
             var employee = client.get().uri("/api/users/employees/{id}", employeeId)
-                    .headers(headers -> headers.setBearerAuth(token)).retrieve().body(Employee.class);
+                    .headers(headers -> headers.setBearerAuth(tokens.token())).retrieve().body(Employee.class);
             if (employee == null || !employeeId.equals(employee.employeeId()) || employee.employmentStatus() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "User service returned an invalid employee response");
             }
@@ -41,7 +47,7 @@ public final class HttpEmployeeDirectory implements EmployeeDirectory {
             }
         } catch (HttpClientErrorException.NotFound missing) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Creator employee does not exist");
-        } catch (RestClientException unavailable) {
+        } catch (RestClientException | IllegalStateException unavailable) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "User service is unavailable or service authentication failed");
         }
     }

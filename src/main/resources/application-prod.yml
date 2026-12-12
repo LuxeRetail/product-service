@@ -1,0 +1,26 @@
+category:
+  dynamodb:
+    region: ${AWS_REGION:ap-southeast-2}
+    local-endpoint: ""
+    table-name: ${CATEGORY_TABLE_NAME:categories}
+
+product:
+  dynamodb:
+    table-name: ${PRODUCT_TABLE_NAME:products}
+    variant-table-name: ${VARIANT_TABLE_NAME:product_variants}
+
+app:
+  user-service:
+    base-url: ${USER_SERVICE_URL}
+  service-auth:
+    static-token: ""
+    token-uri: ${COGNITO_TOKEN_URI}
+    client-id: ${COGNITO_M2M_CLIENT_ID}
+    client-secret: ${COGNITO_M2M_CLIENT_SECRET}
+    scope: ${COGNITO_M2M_SCOPE:luxeretail-users/employees.read}
+  security:
+    mode: cognito
+    cognito:
+      issuer-uri: ${COGNITO_ISSUER_URI}
+      client-id: ${COGNITO_CLIENT_ID:}
+      m2m-client-id: ${COGNITO_M2M_CLIENT_ID}

@@ -37,6 +37,10 @@ public record ProductVariant(Sku sku, ProductId productId, String variantName, M
         if (weightGrams != null && weightGrams < 0) {
             throw new IllegalArgumentException("Weight must be nonnegative");
         }
+        if (optionValues == null || optionValues.entrySet().stream().anyMatch(entry ->
+                entry.getKey() == null || entry.getKey().isBlank() || entry.getValue() == null || entry.getValue().isBlank())) {
+            throw new IllegalArgumentException("Variant options require nonblank names and values");
+        }
         optionValues = Map.copyOf(optionValues);
     }
 }

@@ -16,13 +16,12 @@ class AddVariantController {
     @ResponseStatus(HttpStatus.CREATED)
     void execute(@PathVariable @NotBlank String id, @Valid @RequestBody Request request) {
         add.execute(id, new AddVariantUseCase.Command(request.sku(), request.variantName(), request.optionValues(),
-                request.unitPriceMinor(), request.currency(), request.weightGrams()));
+                request.unitPriceMinor(), request.currency()));
     }
     record Request(
             @NotBlank String sku,
             @Pattern(regexp="(?s).*\\S.*") String variantName,
             Map<@NotBlank String, @NotBlank String> optionValues,
             @NotNull @PositiveOrZero Long unitPriceMinor,
-            @NotBlank @Pattern(regexp="[A-Z]{3}") String currency,
-            @PositiveOrZero Integer weightGrams) {}
+            @NotBlank @Pattern(regexp="[A-Z]{3}") String currency) {}
 }

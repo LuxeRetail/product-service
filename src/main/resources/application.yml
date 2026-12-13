@@ -1,4 +1,8 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   jackson:
     deserialization:
       accept-float-as-int: false
@@ -27,6 +31,11 @@ category:
     table-name: ${CATEGORY_TABLE_NAME:categories}
 
 product:
+  images:
+    bucket: ${PRODUCT_IMAGE_BUCKET:}
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${PRODUCT_IMAGE_S3_ENDPOINT:}
+    public-base-url: ${PRODUCT_IMAGE_PUBLIC_BASE_URL:}
   dynamodb:
     table-name: ${PRODUCT_TABLE_NAME:products}
     variant-table-name: ${VARIANT_TABLE_NAME:product_variants}

@@ -70,7 +70,7 @@ public final class DynamoProductRepository implements ProductRepository {
         }
         String creator = optional(item, "created_by_employee_id");
         return Optional.of(new Product(id, new CategoryId(item.get("category_id").s()), item.get("name").s(),
-                item.get("slug").s(), optional(item, "description"), optional(item, "brand"),
+                item.get("slug").s(), optional(item, "description"), optional(item, "brand"), optional(item, "image_url"),
                 CatalogStatus.valueOf(item.get("status").s()), Instant.parse(item.get("created_at").s()),
                 Instant.parse(item.get("updated_at").s()), variants, creator == null ? null : new EmployeeId(creator)));
     }
@@ -79,11 +79,10 @@ public final class DynamoProductRepository implements ProductRepository {
         var options = new HashMap<String, String>();
         Optional.ofNullable(item.get("option_values")).map(AttributeValue::m).orElseGet(Map::of)
                 .forEach((key, value) -> options.put(key, value.s()));
-        String weight = Optional.ofNullable(item.get("weight_grams")).map(AttributeValue::n).orElse(null);
         return new ProductVariant(new Sku(item.get("sku").s()), new ProductId(item.get("product_id").s()),
                 optional(item, "variant_name"), options,
                 new Money(Long.parseLong(item.get("unit_price_minor").n()), Currency.getInstance(item.get("currency").s())),
-                weight == null ? null : Integer.valueOf(weight), CatalogStatus.valueOf(item.get("status").s()),
+                CatalogStatus.valueOf(item.get("status").s()),
                 Instant.parse(item.get("updated_at").s()));
     }
 
@@ -124,7 +123,6 @@ public final class DynamoProductRepository implements ProductRepository {
         variant.optionValues().forEach((key, value) -> options.put(key, text(value)));
         item.put("option_values", AttributeValue.builder().m(options).build());
         if (variant.variantName() != null) { item.put("variant_name", text(variant.variantName())); }
-        if (variant.weightGrams() != null) { item.put("weight_grams", AttributeValue.fromN(variant.weightGrams().toString())); }
         return item;
     }
 
@@ -148,6 +146,7 @@ public final class DynamoProductRepository implements ProductRepository {
         item.put("created_by_employee_id", product.createdByEmployeeId() == null ? AttributeValue.builder().nul(true).build() : text(product.createdByEmployeeId().value()));
         if (product.description() != null) { item.put("description", text(product.description())); }
         if (product.brand() != null) { item.put("brand", text(product.brand())); }
+        if (product.imageUrl() != null) { item.put("image_url", text(product.imageUrl())); }
         if (!product.variants().isEmpty()) { item.put("variant_skus", AttributeValue.builder().ss(product.variants().keySet().stream().map(sku -> sku.value()).toList()).build()); }
         return item;
     }

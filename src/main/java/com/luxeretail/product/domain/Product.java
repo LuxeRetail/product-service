@@ -12,13 +12,13 @@ import com.luxeretail.product.domain.valueobject.Money;
 import java.util.Objects;
 
 public record Product(ProductId productId, CategoryId categoryId, String name, String slug, String description,
-                      String brand, CatalogStatus status, Instant createdAt, Instant updatedAt,
+                      String brand, String imageUrl, CatalogStatus status, Instant createdAt, Instant updatedAt,
                       Map<Sku, ProductVariant> variants, EmployeeId createdByEmployeeId) {
 
     public static Product createDraft(ProductId id, CategoryId categoryId, String name, String slug,
-                                      String description, String brand, EmployeeId creator, Instant at) {
+                                      String description, String brand, String imageUrl, EmployeeId creator, Instant at) {
         Objects.requireNonNull(creator, "Creator employee ID");
-        return new Product(id, categoryId, name, slug, description, brand, CatalogStatus.DRAFT, at, at, Map.of(), creator);
+        return new Product(id, categoryId, name, slug, description, brand, imageUrl, CatalogStatus.DRAFT, at, at, Map.of(), creator);
     }
 
     public Product {
@@ -43,23 +43,29 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
     }
 
 
-    public Product revise(CategoryId categoryId, String name, String slug, String description, String brand, Instant at) {
+    public Product revise(CategoryId categoryId, String name, String slug, String description, String brand, String imageUrl, Instant at) {
         requireEditable(at);
-        return new Product(productId, categoryId, name, slug, description, brand, status, createdAt, at, variants, createdByEmployeeId);
+        return new Product(productId, categoryId, name, slug, description, brand, imageUrl, status, createdAt, at, variants, createdByEmployeeId);
+    }
+
+    public Product withImageUrl(String imageUrl, Instant at) {
+        requireEditable(at);
+        if (imageUrl == null || imageUrl.isBlank()) { throw new IllegalArgumentException("Image URL is required"); }
+        return new Product(productId, categoryId, name, slug, description, brand, imageUrl, status, createdAt, at, variants, createdByEmployeeId);
     }
 
 
-    public Product addVariant(Sku sku, String variantName, Map<String, String> options, Money price, Integer weight, Instant at) {
+    public Product addVariant(Sku sku, String variantName, Map<String, String> options, Money price, Instant at) {
         requireEditable(at);
         if (variants.containsKey(sku)) { throw new IllegalStateException("SKU already belongs to the product"); }
         if (variants.size() >= 98) { throw new IllegalStateException("A product supports at most 98 variants"); }
-        return withVariant(new ProductVariant(sku, productId, variantName, options, price, weight, CatalogStatus.DRAFT, at), at);
+        return withVariant(new ProductVariant(sku, productId, variantName, options, price, CatalogStatus.DRAFT, at), at);
     }
 
 
-    public Product reviseVariant(Sku sku, String name, Map<String, String> options, Integer weight, Instant at) {
+    public Product reviseVariant(Sku sku, String name, Map<String, String> options, Instant at) {
         requireEditable(at);
-        return withVariant(requireVariant(sku).revise(name, options, weight, at), at);
+        return withVariant(requireVariant(sku).revise(name, options, at), at);
     }
 
 
@@ -88,13 +94,13 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
         if (next == CatalogStatus.ACTIVE && variants.values().stream().noneMatch(value -> value.status() == CatalogStatus.ACTIVE)) {
             throw new IllegalStateException("Publishing requires at least one active variant");
         }
-        return new Product(productId, categoryId, name, slug, description, brand, next, createdAt, at, variants, createdByEmployeeId);
+        return new Product(productId, categoryId, name, slug, description, brand, imageUrl, next, createdAt, at, variants, createdByEmployeeId);
     }
 
     private Product withVariant(ProductVariant variant, Instant at) {
         var next = new HashMap<>(variants);
         next.put(variant.sku(), variant);
-        return new Product(productId, categoryId, name, slug, description, brand, status, createdAt, at, next, createdByEmployeeId);
+        return new Product(productId, categoryId, name, slug, description, brand, imageUrl, status, createdAt, at, next, createdByEmployeeId);
     }
 
     private ProductVariant requireVariant(Sku sku) {

@@ -14,7 +14,7 @@ public final class AddVariantService implements AddVariantUseCase {
         var current = products.findById(new ProductId(id)).orElseThrow(() -> new CatalogNotFoundException("Product not found"));
         var next = current.addVariant(new Sku(command.sku()), command.variantName(),
                 command.optionValues() == null ? Map.of() : command.optionValues(),
-                new Money(command.unitPriceMinor(), Currency.getInstance(command.currency())), command.weightGrams(), clock.instant());
+                new Money(command.unitPriceMinor(), Currency.getInstance(command.currency())), clock.instant());
         products.save(next, current.updatedAt());
     }
 }

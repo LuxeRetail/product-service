@@ -14,11 +14,11 @@ class ProductTest {
     private final Sku sku = new Sku("HEADPHONE-BLACK");
     private Product draft() {
         return Product.createDraft(new ProductId("product-1"), new CategoryId("category-1"),
-                "Headphones", "headphones", null, null, new EmployeeId("EMP-1"), at);
+                "Headphones", "headphones", null, null, null, new EmployeeId("EMP-1"), at);
     }
     private Product withVariant() {
         return draft().addVariant(sku, "Black", Map.of("color", "Black"),
-                new Money(4999, Currency.getInstance("USD")), 200, at.plusSeconds(1));
+                new Money(4999, Currency.getInstance("USD")), at.plusSeconds(1));
     }
     private Product published() {
         return withVariant().changeVariantStatus(sku, CatalogStatus.ACTIVE, at.plusSeconds(2))
@@ -45,14 +45,17 @@ class ProductTest {
         assertSame(product, product.transitionTo(CatalogStatus.ARCHIVED, at.plusSeconds(3)));
     }
     @Test void creatorAndCreationTimeSurviveEditing() {
-        var product = draft().revise(new CategoryId("category-2"), "New name", "new-name", "Text", "Brand", at.plusSeconds(1));
+        var product = draft().revise(new CategoryId("category-2"), "New name", "new-name", "Text", "Brand", "https://example.com/image.jpg", at.plusSeconds(1));
         assertEquals(new EmployeeId("EMP-1"), product.createdByEmployeeId());
         assertEquals(at, product.createdAt());
         assertEquals(at.plusSeconds(1), product.updatedAt());
+        assertEquals("https://example.com/image.jpg", product.imageUrl());
+        assertEquals(product.imageUrl(), product.addVariant(sku, "Black", Map.of(),
+                new Money(4999, Currency.getInstance("USD")), at.plusSeconds(2)).imageUrl());
     }
     @Test void duplicateSkuAndBackwardTimeAreRejected() {
-        assertThrows(IllegalStateException.class, () -> withVariant().addVariant(sku, "Duplicate", Map.of(), new Money(1, Currency.getInstance("USD")), null, at.plusSeconds(2)));
-        assertThrows(IllegalArgumentException.class, () -> withVariant().revise(new CategoryId("category-1"), "Name", "name", null, null, at));
+        assertThrows(IllegalStateException.class, () -> withVariant().addVariant(sku, "Duplicate", Map.of(), new Money(1, Currency.getInstance("USD")), at.plusSeconds(2)));
+        assertThrows(IllegalArgumentException.class, () -> withVariant().revise(new CategoryId("category-1"), "Name", "name", null, null, null, at));
     }
     @Test void priceUsesNonnegativeIntegerMinorUnits() {
         assertThrows(IllegalArgumentException.class, () -> new Money(-1, Currency.getInstance("USD")));
@@ -63,6 +66,6 @@ class ProductTest {
     @Test void invalidOptionsProduceValidationError() {
         var options = new HashMap<String, String>();
         options.put("color", null);
-        assertThrows(IllegalArgumentException.class, () -> draft().addVariant(sku, "Black", options, new Money(1, Currency.getInstance("USD")), null, at));
+        assertThrows(IllegalArgumentException.class, () -> draft().addVariant(sku, "Black", options, new Money(1, Currency.getInstance("USD")), at));
     }
 }

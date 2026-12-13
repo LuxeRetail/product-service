@@ -22,7 +22,7 @@ class CatalogTransactionFailureTest {
         var client = client(response);
         var repository = new DynamoProductRepository(client, "products", "variants");
         var now = Instant.now();
-        var product = Product.createDraft(new ProductId("p1"), new CategoryId("c1"), "Product", "product", null, null, new EmployeeId("e1"), now);
+        var product = Product.createDraft(new ProductId("p1"), new CategoryId("c1"), "Product", "product", null, null, null, new EmployeeId("e1"), now);
         var capacity = failure("ProvisionedThroughputExceeded");
         response.set(capacity);
         assertSame(capacity, assertThrows(TransactionCanceledException.class, () -> repository.save(product, now)));

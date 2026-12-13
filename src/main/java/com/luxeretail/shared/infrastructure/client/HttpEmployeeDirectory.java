@@ -14,19 +14,25 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public final class HttpEmployeeDirectory implements EmployeeDirectory {
     private final RestClient client;
-    private final String token;
+    private final ServiceTokenProvider tokens;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public HttpEmployeeDirectory(@Value("${app.user-service.base-url:http://localhost:8081}") String baseUrl,
-                                 @Value("${app.user-service.token:}") String token) {
-        this.token = token;
+                                 ServiceTokenProvider tokens) {
+        this.tokens = tokens;
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(2000);
         factory.setReadTimeout(5000);
         client = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
     }
 
+    public HttpEmployeeDirectory(String baseUrl, String localToken) {
+        this(baseUrl, new ServiceTokenProvider(localToken, "", "", "", ""));
+    }
+
     @Override
     public void requireActive(String employeeId) {
+        String token = tokens.token();
         if (token.isBlank()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "User service credentials are not configured");
         }

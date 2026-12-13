@@ -21,7 +21,7 @@ public final class CreateProductService implements CreateProductUseCase {
     public String execute(Command command) {
         employees.requireActive(command.employeeId());
         var product = Product.createDraft(new ProductId(UUID.randomUUID().toString()), new CategoryId(command.categoryId()),
-                command.name(), command.slug(), command.description(), command.brand(), new EmployeeId(command.employeeId()), clock.instant());
+                command.name(), command.slug(), command.description(), command.brand(), command.imageUrl(), new EmployeeId(command.employeeId()), clock.instant());
         categories.requireAssignable(command.categoryId());
         products.add(product);
         return product.productId().value();

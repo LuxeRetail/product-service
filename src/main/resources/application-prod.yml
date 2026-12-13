@@ -1,0 +1,10 @@
+server:
+  address: 0.0.0.0
+category:
+  dynamodb:
+    region: ${AWS_REGION}
+    local-endpoint: ""
+app:
+  user-service:
+    base-url: ${USER_SERVICE_URL}
+    token: ""

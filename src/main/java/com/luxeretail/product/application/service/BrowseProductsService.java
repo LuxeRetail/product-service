@@ -23,7 +23,7 @@ public final class BrowseProductsService implements BrowseProductsUseCase {
                 .filter(product -> categories.isActive(product.categoryId().value()))
                 .filter(product -> product.variants().values().stream().anyMatch(variant -> variant.status() == CatalogStatus.ACTIVE))
                 .map(product -> new Product(product.productId(), product.categoryId(), product.name(), product.slug(),
-                        product.description(), product.brand(), product.status(), product.createdAt(), product.updatedAt(),
+                        product.description(), product.brand(), product.imageUrl(), product.status(), product.createdAt(), product.updatedAt(),
                         product.variants().entrySet().stream().filter(entry -> entry.getValue().status() == CatalogStatus.ACTIVE)
                                 .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue)),
                         product.createdByEmployeeId())).toList();

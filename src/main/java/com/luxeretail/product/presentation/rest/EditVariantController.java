@@ -14,10 +14,9 @@ class EditVariantController {
     @PutMapping("/api/products/{id}/variants/{sku}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void execute(@PathVariable @NotBlank String id, @PathVariable @NotBlank String sku, @Valid @RequestBody Request request) {
-        edit.execute(id, sku, new EditVariantUseCase.Command(request.variantName(), request.optionValues(), request.weightGrams()));
+        edit.execute(id, sku, new EditVariantUseCase.Command(request.variantName(), request.optionValues()));
     }
     record Request(
             @Pattern(regexp="(?s).*\\S.*") String variantName,
-            Map<@NotBlank String, @NotBlank String> optionValues,
-            @PositiveOrZero Integer weightGrams) {}
+            Map<@NotBlank String, @NotBlank String> optionValues) {}
 }

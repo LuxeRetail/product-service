@@ -15,7 +15,7 @@ public final class EditProductService implements EditProductUseCase {
     public void execute(String id, Command command) {
         var current = products.findById(new ProductId(id)).orElseThrow(() -> new CatalogNotFoundException("Product not found"));
         var next = current.revise(new CategoryId(command.categoryId()), command.name(), command.slug(),
-                command.description(), command.brand(), clock.instant());
+                command.description(), command.brand(), command.imageUrl(), clock.instant());
         categories.requireAssignable(command.categoryId());
         if (next.status() == com.luxeretail.shared.domain.CatalogStatus.ACTIVE) { categories.requireActive(command.categoryId()); }
         products.save(next, current.updatedAt());

@@ -11,12 +11,13 @@ class EditProductController {
     @PutMapping("/api/products/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void execute(@PathVariable @NotBlank String id, @Valid @RequestBody Request request) {
-        edit.execute(id, new EditProductUseCase.Command(request.categoryId(), request.name(), request.slug(), request.description(), request.brand()));
+        edit.execute(id, new EditProductUseCase.Command(request.categoryId(), request.name(), request.slug(), request.description(), request.brand(), request.imageUrl()));
     }
     record Request(
             @NotBlank String categoryId,
             @NotBlank String name,
             @NotBlank String slug,
             String description,
-            String brand) {}
+            String brand,
+            String imageUrl) {}
 }

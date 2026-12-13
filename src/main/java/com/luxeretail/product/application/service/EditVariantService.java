@@ -13,6 +13,6 @@ public final class EditVariantService implements EditVariantUseCase {
         var current = products.findById(new ProductId(id)).orElseThrow(() -> new CatalogNotFoundException("Product not found"));
         if (!current.variants().containsKey(new Sku(sku))) { throw new CatalogNotFoundException("Variant not found"); }
         products.save(current.reviseVariant(new Sku(sku), command.variantName(),
-                command.optionValues() == null ? Map.of() : command.optionValues(), command.weightGrams(), clock.instant()), current.updatedAt());
+                command.optionValues() == null ? Map.of() : command.optionValues(), clock.instant()), current.updatedAt());
     }
 }

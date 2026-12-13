@@ -12,7 +12,7 @@ class CreateProductController {
     @ResponseStatus(HttpStatus.CREATED)
     Response execute(@Valid @RequestBody Request request) {
         return new Response(create.execute(new CreateProductUseCase.Command(request.categoryId(), request.name(), request.slug(),
-                request.description(), request.brand(), request.employeeId())));
+                request.description(), request.brand(), request.imageUrl(), request.employeeId())));
     }
     record Request(
             @NotBlank String categoryId,
@@ -20,6 +20,7 @@ class CreateProductController {
             @NotBlank String slug,
             String description,
             String brand,
+            String imageUrl,
             @NotBlank String employeeId) {}
     record Response(String productId) {}
 }

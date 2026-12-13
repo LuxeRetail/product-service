@@ -99,9 +99,11 @@ jobs:
           docker push "$REGISTRY/$ECR_REPOSITORY:$TAG"
           DIGEST=$(aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text)
           echo "uri=$REGISTRY/$ECR_REPOSITORY@$DIGEST" >> "$GITHUB_OUTPUT"
-      - name: Apply owned DynamoDB migrations
+      - name: Validate CloudFormation catalog tables
         run: |
-          docker run --rm -e AWS_REGION -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e DYNAMODB_LOCAL_ENDPOINT= app:${{ github.sha }} --migrate up
+          for table in prod_categories prod_products prod_product_variants prod_product_schema_migrations; do
+            test "$(aws dynamodb describe-table --table-name "$table" --query 'Table.TableStatus' --output text)" = "ACTIVE"
+          done
       - name: Deploy and verify new ECS revision
         env:
           IMAGE_URI: ${{ steps.image.outputs.uri }}

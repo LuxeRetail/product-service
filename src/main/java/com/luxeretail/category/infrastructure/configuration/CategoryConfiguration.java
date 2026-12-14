@@ -39,6 +39,12 @@ class CategoryConfiguration {
     }
 
     @Bean
+    com.luxeretail.category.application.port.inbound.DeleteCategoryUseCase deleteCategory(CategoryRepository categories,
+            com.luxeretail.category.application.port.outbound.CategoryUsage usage) {
+        return new com.luxeretail.category.application.service.DeleteCategoryService(categories, usage);
+    }
+
+    @Bean
     GetCategoryUseCase getCategoryUseCase(CategoryRepository categories) {
         return new GetCategoryService(categories);
     }

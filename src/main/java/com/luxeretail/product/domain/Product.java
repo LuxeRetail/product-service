@@ -87,6 +87,17 @@ public record Product(ProductId productId, CategoryId categoryId, String name, S
     }
 
 
+    public Product removeVariant(Sku sku, Instant at) {
+        var variant = requireVariant(sku);
+        if (status == CatalogStatus.ACTIVE && variant.status() == CatalogStatus.ACTIVE) {
+            throw new IllegalStateException("Unpublish the variant or the product before deleting the variant");
+        }
+        if (at.isBefore(updatedAt)) { throw new IllegalArgumentException("Update time cannot move backwards"); }
+        var next = new HashMap<>(variants);
+        next.remove(sku);
+        return new Product(productId, categoryId, name, slug, description, brand, imageUrl, status, createdAt, at, next, createdByEmployeeId);
+    }
+
     public Product transitionTo(CatalogStatus next, Instant at) {
         status.requireTransitionTo(next);
         if (status == next) { return this; }

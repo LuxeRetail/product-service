@@ -126,6 +126,44 @@ public final class DynamoProductRepository implements ProductRepository {
         return item;
     }
 
+    public boolean existsInCategory(String categoryId) {
+        return client.scanPaginator(request -> request.tableName(productsTable).consistentRead(true)
+                .filterExpression("category_id = :category")
+                .expressionAttributeValues(Map.of(":category", text(categoryId)))).items().stream().findAny().isPresent();
+    }
+
+    public void delete(Product product) {
+        var writes = new ArrayList<TransactWriteItem>();
+        writes.add(TransactWriteItem.builder().delete(delete -> delete.tableName(productsTable)
+                .key(Map.of("product_id", text(product.productId().value())))
+                .conditionExpression("updated_at = :expected")
+                .expressionAttributeValues(Map.of(":expected", text(product.updatedAt().toString())))).build());
+        for (var sku : product.variants().keySet()) {
+            writes.add(TransactWriteItem.builder().delete(delete -> delete.tableName(variantsTable)
+                    .key(Map.of("sku", text(sku.value())))).build());
+        }
+        transact(writes);
+    }
+
+    public void deleteVariant(Product remaining, Sku sku, Instant expectedUpdatedAt) {
+        transact(List.of(
+                TransactWriteItem.builder().put(put -> put.tableName(productsTable).item(toItem(remaining))
+                        .conditionExpression("updated_at = :expected")
+                        .expressionAttributeValues(Map.of(":expected", text(expectedUpdatedAt.toString())))).build(),
+                TransactWriteItem.builder().delete(delete -> delete.tableName(variantsTable)
+                        .key(Map.of("sku", text(sku.value())))).build()));
+    }
+
+    private void transact(List<TransactWriteItem> writes) {
+        try {
+            client.transactWriteItems(request -> request.transactItems(writes));
+        } catch (TransactionCanceledException error) {
+            if (error.cancellationReasons().isEmpty() || error.cancellationReasons().stream().anyMatch(reason ->
+                    !java.util.Set.of("None", "ConditionalCheckFailed", "TransactionConflict").contains(reason.code()))) { throw error; }
+            throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
+        }
+    }
+
     public void add(Product product) {
         try {
             client.putItem(request -> request.tableName(productsTable).item(toItem(product))

@@ -122,6 +122,26 @@ public final class DynamoCategoryRepository implements CategoryRepository {
     }
 
     @Override
+    public boolean hasChildren(CategoryId id) {
+        return client.scanPaginator(request -> request.tableName(tableName).consistentRead(true)
+                .filterExpression("parent_category_id = :parent")
+                .expressionAttributeValues(Map.of(":parent", AttributeValue.fromS(id.value())))).items().stream()
+                .findAny().isPresent();
+    }
+
+    @Override
+    public void delete(Category category) {
+        try {
+            client.deleteItem(request -> request.tableName(tableName)
+                    .key(Map.of(CATEGORY_ID, AttributeValue.fromS(category.categoryId().value())))
+                    .conditionExpression("updated_at = :expected")
+                    .expressionAttributeValues(Map.of(":expected", AttributeValue.fromS(category.updatedAt().toString()))));
+        } catch (ConditionalCheckFailedException error) {
+            throw new com.luxeretail.shared.application.ConcurrentCatalogChangeException(error);
+        }
+    }
+
+    @Override
     public void add(Category category) {
         try {
             client.putItem(request -> request.tableName(tableName).item(toItem(category))

@@ -10,6 +10,10 @@ public interface CategoryRepository {
 
     boolean existsById(CategoryId id);
 
+    boolean hasChildren(CategoryId id);
+
+    void delete(Category category);
+
     void add(Category category);
 
     void move(Category category, java.util.List<Category> ancestors, java.time.Instant expectedUpdatedAt);

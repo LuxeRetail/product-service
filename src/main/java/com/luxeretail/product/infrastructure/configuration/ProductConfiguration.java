@@ -74,6 +74,14 @@ class ProductConfiguration {
     @Bean
     CategoryCatalog productCategories(CategoryRepository categories) { return new CategoryCatalogAdapter(categories); }
     @Bean
+    com.luxeretail.product.application.port.inbound.DeleteProductUseCase deleteProduct(ProductRepository products) {
+        return new com.luxeretail.product.application.service.DeleteProductService(products, Clock.systemUTC());
+    }
+    @Bean
+    com.luxeretail.category.application.port.outbound.CategoryUsage categoryUsage(ProductRepository products) {
+        return products::existsInCategory;
+    }
+    @Bean
     CreateProductUseCase createProduct(ProductRepository products, CategoryCatalog categories, com.luxeretail.shared.application.EmployeeDirectory employees) {
         return new CreateProductService(products, categories, Clock.systemUTC(), employees);
     }
